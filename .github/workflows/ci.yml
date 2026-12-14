@@ -5,13 +5,15 @@ on:
     branches: [main]
   pull_request:
 
-env:
-  FLUTTER_VERSION: "3.41.9"
-
 jobs:
   build:
-    name: Build package
+    name: Build package (Flutter ${{ matrix.flutter-version || 'stable' }})
     runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest supported release, and the latest stable (an empty version).
+        flutter-version: ["3.41.9", ""]
     steps:
       - uses: actions/checkout@v4
 
@@ -22,7 +24,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version: ${{ matrix.flutter-version }}
           channel: stable
           cache: true
 
@@ -39,7 +41,10 @@ jobs:
         working-directory: example
         run: flutter pub get
 
+      # The example follows the latest Flutter template (AGP 9). Flutter 3.41's
+      # integration_test pulls espresso 3.2.0, which AGP 9 rejects.
       - name: Build Android APK (debug)
+        if: matrix.flutter-version == ''
         working-directory: example
         run: flutter build apk --debug
 
