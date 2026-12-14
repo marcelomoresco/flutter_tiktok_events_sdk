@@ -14,6 +14,12 @@ struct SetTrackingEnabledHandler {
             return
         }
 
+        // Turning tracking off is always allowed.
+        if enabled && !TrackingConsent.isAuthorized {
+            result(TrackingConsent.notGrantedError())
+            return
+        }
+
         TikTokBusiness.setTrackingEnabled(enabled)
         result("TikTok tracking enabled set to \(enabled)")
     }
