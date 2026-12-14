@@ -177,4 +177,52 @@ class TikTokEventsSdk {
       userAgent: userAgent,
     );
   }
+
+  /// Fetches the deep link of the TikTok ad that led to this install, or
+  /// `null` when there is none.
+  ///
+  /// Call it after [initSdk], usually once on the first launch, and route the
+  /// user to the returned link. Throws a [TikTokException] when the SDK is not
+  /// initialized or the request fails.
+  static Future<Uri?> fetchDeferredDeepLink() async {
+    return TiktokEventsSdkPlatform.instance.fetchDeferredDeepLink();
+  }
+
+  /// Returns the code for checking test events in TikTok Events Manager, or
+  /// `null` when there is none.
+  ///
+  /// The native SDKs only create one when [initSdk] runs with
+  /// `isDebugMode: true`.
+  static Future<String?> getTestEventCode() async {
+    return TiktokEventsSdkPlatform.instance.getTestEventCode();
+  }
+
+  /// Reports a Google Play purchase to TikTok, for purchases that automatic
+  /// IAP tracking (`enableAutoIapTrack`) does not report. Call it after
+  /// [initSdk].
+  ///
+  /// **Android only.** The call is silently ignored on iOS.
+  ///
+  /// - [purchaseJson]: The purchase's original JSON, from
+  ///   `Purchase.getOriginalJson()` (with `in_app_purchase_android`,
+  ///   `GooglePlayPurchaseDetails.billingClientPurchase.originalJson`). It
+  ///   needs `orderId` and `productId`.
+  /// - [skuDetailsJson]: The product as Play Billing `SkuDetails` JSON. It
+  ///   needs the same `productId` and a `price`. The SDK reads the value and
+  ///   currency from `price_amount_micros` and `price_currency_code`.
+  /// - [eventId]: Optional ID used to deduplicate the event.
+  ///
+  /// Throws a [TikTokException] when either JSON is invalid or the product
+  /// IDs differ.
+  static Future<void> trackGooglePlayPurchase({
+    required String purchaseJson,
+    required String skuDetailsJson,
+    String? eventId,
+  }) async {
+    return TiktokEventsSdkPlatform.instance.trackGooglePlayPurchase(
+      purchaseJson: purchaseJson,
+      skuDetailsJson: skuDetailsJson,
+      eventId: eventId,
+    );
+  }
 }

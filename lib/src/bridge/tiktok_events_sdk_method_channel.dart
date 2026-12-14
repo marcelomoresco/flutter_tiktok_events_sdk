@@ -26,6 +26,9 @@ class _TikTokMethod {
   final updateAccessToken = 'updateAccessToken';
   final getIdfa = 'getIdfa';
   final setCustomUserAgent = 'setCustomUserAgent';
+  final fetchDeferredDeepLink = 'fetchDeferredDeepLink';
+  final getTestEventCode = 'getTestEventCode';
+  final trackGooglePlayPurchase = 'trackGooglePlayPurchase';
 }
 
 /// An implementation of [TiktokEventsSdkPlatform] that uses method channels.
@@ -207,6 +210,59 @@ class MethodChannelTiktokEventsSdk extends TiktokEventsSdkPlatform {
     } catch (e) {
       throw TikTokException(
         'Failed to set custom user agent in TikTok SDK',
+        error: e,
+      );
+    }
+  }
+
+  @override
+  Future<Uri?> fetchDeferredDeepLink() async {
+    try {
+      final url = await methodChannel.invokeMethod<String>(
+        methodName.fetchDeferredDeepLink,
+      );
+      return url == null || url.isEmpty ? null : Uri.tryParse(url);
+    } catch (e) {
+      throw TikTokException(
+        'Failed to fetch the deferred deep link from TikTok SDK',
+        error: e,
+      );
+    }
+  }
+
+  @override
+  Future<String?> getTestEventCode() async {
+    try {
+      final code = await methodChannel.invokeMethod<String>(
+        methodName.getTestEventCode,
+      );
+      return code == null || code.isEmpty ? null : code;
+    } catch (e) {
+      log('Failed to read the TikTok test event code: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<void> trackGooglePlayPurchase({
+    required String purchaseJson,
+    required String skuDetailsJson,
+    String? eventId,
+  }) async {
+    if (!Platform.isAndroid) {
+      // Google Play purchases only exist on Android — silently no-op.
+      return;
+    }
+    try {
+      await methodChannel.invokeMethod(methodName.trackGooglePlayPurchase, {
+        'purchaseJson': purchaseJson,
+        'skuDetailsJson': skuDetailsJson,
+        'eventId': eventId,
+      });
+      log('TikTok Google Play purchase tracked');
+    } catch (e) {
+      throw TikTokException(
+        'Failed to track Google Play purchase in TikTok SDK',
         error: e,
       );
     }

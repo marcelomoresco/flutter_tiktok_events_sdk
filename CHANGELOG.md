@@ -2,6 +2,9 @@
 
 - **Breaking (iOS):** `setTrackingEnabled(enabled: true)` now throws a `TikTokException` unless App Tracking Transparency (ATT) is authorized, the same as `startTrack()`. Before, it turned uploads back on with ATT denied, so data passed to `identify` could be sent without permission. Turning tracking off always works. Thanks @Conradicles ([#58](https://github.com/marcelomoresco/flutter_tiktok_events_sdk/pull/58)).
 - iOS: `getIdfa()` now returns `null` unless ATT is authorized, as documented. It returned the SDK's cached copy, which is the all-zero ID when ATT is denied, so a caller checking for `null` took it as a real ID. It now reads the IDFA from the system.
+- Added `fetchDeferredDeepLink()`, which returns the deep link of the TikTok ad that led to the install (`fetchDeferredDeeplinkWithCompletion` in both native SDKs).
+- Added `getTestEventCode()`, which returns the code for checking test events in TikTok Events Manager. The native SDKs only create one in debug mode.
+- Android: added `trackGooglePlayPurchase()` to report a Google Play purchase yourself, for example with automatic IAP tracking off. It takes the purchase and `SkuDetails` JSON. On iOS the call is ignored.
 
 ## 1.5.2
 

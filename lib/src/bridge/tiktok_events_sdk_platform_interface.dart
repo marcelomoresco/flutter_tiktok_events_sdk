@@ -123,4 +123,37 @@ abstract class TiktokEventsSdkPlatform extends PlatformInterface {
   Future<void> setCustomUserAgent({required String userAgent}) async {
     return _instance.setCustomUserAgent(userAgent: userAgent);
   }
+
+  /// Fetches the deep link of the TikTok ad that led to the install, or
+  /// `null` when there is none.
+  ///
+  /// On iOS, maps to `TikTokBusiness.fetchDeferredDeeplink(completion:)`.
+  /// On Android, maps to `TikTokBusinessSdk.fetchDeferredDeeplinkWithCompletion`.
+  Future<Uri?> fetchDeferredDeepLink() async {
+    return _instance.fetchDeferredDeepLink();
+  }
+
+  /// Returns the code for checking test events in TikTok Events Manager, or
+  /// `null` when the SDK has none.
+  ///
+  /// On iOS, maps to `TikTokBusiness.getTestEventCode()`.
+  /// On Android, maps to `TikTokBusinessSdk.getTestEventCode()`.
+  Future<String?> getTestEventCode() async {
+    return _instance.getTestEventCode();
+  }
+
+  /// Reports a Google Play purchase. Android only; ignored on iOS.
+  ///
+  /// Maps to `TikTokBusinessSdk.trackGooglePlayPurchase(TTPurchaseInfo)`.
+  Future<void> trackGooglePlayPurchase({
+    required String purchaseJson,
+    required String skuDetailsJson,
+    String? eventId,
+  }) async {
+    return _instance.trackGooglePlayPurchase(
+      purchaseJson: purchaseJson,
+      skuDetailsJson: skuDetailsJson,
+      eventId: eventId,
+    );
+  }
 }

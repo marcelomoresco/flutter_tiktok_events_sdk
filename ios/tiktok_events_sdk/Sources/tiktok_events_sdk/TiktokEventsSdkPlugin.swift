@@ -36,6 +36,10 @@ public class TiktokEventsSdkPlugin: NSObject, FlutterPlugin, FlutterSceneLifeCyc
           GetIdfaHandler.handle(call: call, result: result)
     case TikTokMethodName.setCustomUserAgent:
           SetCustomUserAgentHandler.handle(call: call, result: result)
+    case TikTokMethodName.fetchDeferredDeepLink:
+          FetchDeferredDeepLinkHandler.handle(call: call, result: result)
+    case TikTokMethodName.getTestEventCode:
+          GetTestEventCodeHandler.handle(call: call, result: result)
     default:
             result(FlutterMethodNotImplemented)
     }
@@ -56,4 +60,6 @@ struct TikTokMethodName {
     static let updateAccessToken = "updateAccessToken"
     static let getIdfa = "getIdfa"
     static let setCustomUserAgent = "setCustomUserAgent"
+    static let fetchDeferredDeepLink = "fetchDeferredDeepLink"
+    static let getTestEventCode = "getTestEventCode"
 }

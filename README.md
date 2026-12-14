@@ -91,6 +91,8 @@ Starting from iOS 14, App Tracking Transparency (ATT) permission is required to 
 - **Manual flush**: Force-flush pending events with `flush()` before the app backgrounds or terminates.
 - **Access token rotation**: Update the access token at runtime with `updateAccessToken` — no re-initialization needed.
 - **Limited Data Use (LDU)**: Enable LDU mode at init to restrict data collection in privacy-sensitive jurisdictions.
+- **Deferred deep links**: Get the deep link of the TikTok ad that led to the install with `fetchDeferredDeepLink()`.
+- **Test events**: Read the test event code for TikTok Events Manager with `getTestEventCode()`.
 
 ---
 
@@ -167,6 +169,22 @@ dependencies {
 ```
 
 Without a supported Billing Library, automatic IAP events are not reported.
+
+To report a purchase yourself, for example with automatic IAP tracking off, pass the purchase JSON and the product as `SkuDetails` JSON. This is Android only; on iOS the call is ignored.
+
+```dart
+await TikTokEventsSdk.trackGooglePlayPurchase(
+  // With in_app_purchase_android: GooglePlayPurchaseDetails.billingClientPurchase
+  purchaseJson: purchase.billingClientPurchase.originalJson,
+  skuDetailsJson: jsonEncode({
+    'productId': 'premium_monthly', // must match the purchase
+    'type': 'subs',
+    'price': '\$4.99',
+    'price_amount_micros': 4990000,
+    'price_currency_code': 'USD',
+  }),
+);
+```
 
 ### Identify a User
 
@@ -267,6 +285,27 @@ Rotate the access token without re-initializing the SDK:
 
 ```dart
 await TikTokEventsSdk.updateAccessToken(accessToken: 'NEW_ACCESS_TOKEN');
+```
+
+### Deferred Deep Links
+
+Get the deep link of the TikTok ad that led to the install, usually once on the first launch after `initSdk`:
+
+```dart
+final uri = await TikTokEventsSdk.fetchDeferredDeepLink();
+if (uri != null) {
+  // Send the user to the content of the ad.
+}
+```
+
+It returns `null` when there is no deferred deep link, and throws a `TikTokException` when the SDK is not initialized or the request fails.
+
+### Test Events
+
+When `initSdk` runs with `isDebugMode: true`, the SDK creates a code for checking test events in TikTok Events Manager:
+
+```dart
+final code = await TikTokEventsSdk.getTestEventCode(); // null when there is none
 ```
 
 ### Advanced Initialization Options

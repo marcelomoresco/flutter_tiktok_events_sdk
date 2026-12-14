@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tiktok_events_sdk/src/bridge/tiktok_events_sdk_method_channel.dart';
+import 'package:tiktok_events_sdk/src/exceptions/tiktok_exception.dart';
 import 'package:tiktok_events_sdk/tiktok_events_sdk.dart';
 
 void main() {
@@ -50,6 +52,43 @@ void main() {
       const c = TikTokAndroidOptions(appSecret: 'secret2');
       expect(a, equals(b));
       expect(a, isNot(equals(c)));
+    });
+  });
+
+  group('native query results', () {
+    final platform = MethodChannelTiktokEventsSdk();
+
+    void reply(Object? Function() answer) {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (_) async => answer());
+    }
+
+    test('fetchDeferredDeepLink parses the native URL', () async {
+      reply(() => 'myapp://product/42');
+      expect(
+        await platform.fetchDeferredDeepLink(),
+        Uri.parse('myapp://product/42'),
+      );
+    });
+
+    test('fetchDeferredDeepLink returns null without a link', () async {
+      reply(() => null);
+      expect(await platform.fetchDeferredDeepLink(), isNull);
+    });
+
+    test('fetchDeferredDeepLink throws TikTokException on errors', () async {
+      reply(() => throw PlatformException(code: 'FETCH_FAILED'));
+      await expectLater(
+        platform.fetchDeferredDeepLink(),
+        throwsA(isA<TikTokException>()),
+      );
+    });
+
+    test('getTestEventCode maps an empty code to null', () async {
+      reply(() => '');
+      expect(await platform.getTestEventCode(), isNull);
+      reply(() => 'TEST123');
+      expect(await platform.getTestEventCode(), 'TEST123');
     });
   });
 }

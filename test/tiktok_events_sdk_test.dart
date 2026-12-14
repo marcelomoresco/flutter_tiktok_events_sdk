@@ -73,6 +73,21 @@ class MockTiktokEventsSdkPlatform
   Future<void> setCustomUserAgent({required String userAgent}) async {
     await Future.value();
   }
+
+  @override
+  Future<Uri?> fetchDeferredDeepLink() async => null;
+
+  @override
+  Future<String?> getTestEventCode() async => null;
+
+  @override
+  Future<void> trackGooglePlayPurchase({
+    required String purchaseJson,
+    required String skuDetailsJson,
+    String? eventId,
+  }) async {
+    await Future.value();
+  }
 }
 
 class ThrowingLogEventPlatform extends MockTiktokEventsSdkPlatform {

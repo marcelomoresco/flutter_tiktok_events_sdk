@@ -1,12 +1,16 @@
 package com.example.tiktok_events_sdk
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import com.tiktok.TikTokBusinessSdk
 import com.tiktok.TikTokBusinessSdk.TTConfig
+import com.tiktok.appevents.TTPurchaseInfo
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.security.MessageDigest
 import java.util.regex.Pattern
+import org.json.JSONObject
 
 object TikTokMethodName {
     const val INITIALIZE: String = "initialize"
@@ -20,6 +24,9 @@ object TikTokMethodName {
     const val IS_TRACKING_ENABLED: String = "isTrackingEnabled"
     const val FLUSH: String = "flush"
     const val UPDATE_ACCESS_TOKEN: String = "updateAccessToken"
+    const val FETCH_DEFERRED_DEEP_LINK: String = "fetchDeferredDeepLink"
+    const val GET_TEST_EVENT_CODE: String = "getTestEventCode"
+    const val TRACK_GOOGLE_PLAY_PURCHASE: String = "trackGooglePlayPurchase"
 }
 
 sealed class TikTokMethod(
@@ -327,6 +334,73 @@ sealed class TikTokMethod(
         }
     }
 
+    object FetchDeferredDeepLink : TikTokMethod(type = TikTokMethodName.FETCH_DEFERRED_DEEP_LINK) {
+        override fun call(
+            context: Context,
+            call: MethodCall,
+            result: MethodChannel.Result,
+            exception: Exception?,
+        ) {
+            try {
+                TikTokBusinessSdk.fetchDeferredDeeplinkWithCompletion { deepLinkUrl, errorData ->
+                    // The SDK answers on a network thread; Flutter results must go out on the main thread.
+                    Handler(Looper.getMainLooper()).post {
+                        if (errorData != null) {
+                            result.error("FETCH_DEFERRED_DEEP_LINK_FAILED", errorData.msg, errorData.code)
+                        } else {
+                            result.success(deepLinkUrl)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                result.emitError("An error occurred while fetching the deferred deep link.", e, true)
+            }
+        }
+    }
+
+    object GetTestEventCode : TikTokMethod(type = TikTokMethodName.GET_TEST_EVENT_CODE) {
+        override fun call(
+            context: Context,
+            call: MethodCall,
+            result: MethodChannel.Result,
+            exception: Exception?,
+        ) {
+            try {
+                result.success(TikTokBusinessSdk.getTestEventCode())
+            } catch (e: Exception) {
+                result.emitError("Failed to read the test event code.", e, true)
+            }
+        }
+    }
+
+    object TrackGooglePlayPurchase : TikTokMethod(type = TikTokMethodName.TRACK_GOOGLE_PLAY_PURCHASE) {
+        override fun call(
+            context: Context,
+            call: MethodCall,
+            result: MethodChannel.Result,
+            exception: Exception?,
+        ) {
+            try {
+                val purchaseJson = call.argument<String>("purchaseJson")
+                val skuDetailsJson = call.argument<String>("skuDetailsJson")
+                if (purchaseJson.isNullOrEmpty() || skuDetailsJson.isNullOrEmpty()) {
+                    result.emitError("Parameters 'purchaseJson' and 'skuDetailsJson' are required.")
+                    return
+                }
+                val purchaseInfo =
+                    TTPurchaseInfo(
+                        JSONObject(purchaseJson),
+                        JSONObject(skuDetailsJson),
+                        call.argument<String>("eventId"),
+                    )
+                TikTokBusinessSdk.trackGooglePlayPurchase(purchaseInfo)
+                result.success("Google Play purchase tracked")
+            } catch (e: Exception) {
+                result.emitError("An error occurred while tracking the Google Play purchase.", e, true)
+            }
+        }
+    }
+
     companion object {
         @Volatile
         private var isInitialized: Boolean = false
@@ -347,6 +421,9 @@ sealed class TikTokMethod(
                 IsTrackingEnabled,
                 Flush,
                 UpdateAccessToken,
+                FetchDeferredDeepLink,
+                GetTestEventCode,
+                TrackGooglePlayPurchase,
             ).firstOrNull { it.type == type }
     }
 }
