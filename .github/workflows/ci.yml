@@ -31,8 +31,11 @@ jobs:
       - name: Plugin pub get
         run: flutter pub get
 
+      # New stable releases add deprecation infos (Flutter 3.47 deprecated
+      # material.dart, which the example still needs for 3.41). Only the pinned
+      # oldest release fails on infos.
       - name: Analyze
-        run: flutter analyze
+        run: flutter analyze ${{ matrix.flutter-version == '' && '--no-fatal-infos' || '' }}
 
       - name: Test
         run: flutter test
