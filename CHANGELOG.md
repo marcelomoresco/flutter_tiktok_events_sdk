@@ -1,3 +1,8 @@
+## 1.6.0
+
+- **Breaking (iOS):** `setTrackingEnabled(enabled: true)` now throws a `TikTokException` unless App Tracking Transparency (ATT) is authorized, the same as `startTrack()`. Before, it turned uploads back on with ATT denied, so data passed to `identify` could be sent without permission. Turning tracking off always works. Thanks @Conradicles ([#58](https://github.com/marcelomoresco/flutter_tiktok_events_sdk/pull/58)).
+- iOS: `getIdfa()` now returns `null` unless ATT is authorized, as documented. It returned the SDK's cached copy, which is the all-zero ID when ATT is denied, so a caller checking for `null` took it as a real ID. It now reads the IDFA from the system.
+
 ## 1.5.2
 
 - Android: fixed builds with `android.newDsl=true`, which Flutter 3.50 supports as an opt-in on AGP 9. The plugin configured the old-DSL `com.android.build.gradle.LibraryExtension`, which isn't registered under the new DSL, so every app using the plugin failed at configuration with `Extension of type 'LibraryExtension' does not exist`. It now configures `com.android.build.api.dsl.LibraryExtension`, which both DSLs provide, so builds with the old DSL are unchanged. Thanks @qeepcologne ([#56](https://github.com/marcelomoresco/flutter_tiktok_events_sdk/pull/56)).
