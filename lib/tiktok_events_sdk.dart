@@ -126,6 +126,9 @@ class TikTokEventsSdk {
   /// already been initialized. When disabled, the SDK stops sending events.
   ///
   /// - [enabled]: `true` to enable tracking, `false` to disable.
+  ///
+  /// On iOS, enabling throws a [TikTokException] when ATT permission is not
+  /// granted, like [startTrack]. Disabling always works.
   static Future<void> setTrackingEnabled({required bool enabled}) async {
     return TiktokEventsSdkPlatform.instance.setTrackingEnabled(
       enabled: enabled,
