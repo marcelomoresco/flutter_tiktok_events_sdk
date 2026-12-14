@@ -1,3 +1,7 @@
+## 1.5.2
+
+- Android: fixed builds with `android.newDsl=true`, which Flutter 3.50 supports as an opt-in on AGP 9. The plugin configured the old-DSL `com.android.build.gradle.LibraryExtension`, which isn't registered under the new DSL, so every app using the plugin failed at configuration with `Extension of type 'LibraryExtension' does not exist`. It now configures `com.android.build.api.dsl.LibraryExtension`, which both DSLs provide, so builds with the old DSL are unchanged. Thanks @qeepcologne ([#56](https://github.com/marcelomoresco/flutter_tiktok_events_sdk/pull/56)).
+
 ## 1.5.1
 
 - Fixed the static analysis warnings that cost the package 20 pub points: unused stack trace variables in `catch` clauses, and a `try`/`catch` around `TikTokEventsSdk.logEvent` whose empty `catch` never ran. No behavior changes: `logEvent` still passes platform errors to the caller.
