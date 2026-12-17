@@ -1,3 +1,7 @@
+## 1.5.2
+
+- iOS: `displayAtt: false` no longer needs `externalConsentTimestamp` and `externalConsentStatus`. With ATT requested after init, the status at init is `notDetermined`, so init failed with `ATT_SUPPRESSION_VALIDATION_FAILED`. When one is given, both must still be valid.
+
 ## 1.5.1
 
 - Fixed the static analysis warnings that cost the package 20 pub points: unused stack trace variables in `catch` clauses, and a `try`/`catch` around `TikTokEventsSdk.logEvent` whose empty `catch` never ran. No behavior changes: `logEvent` still passes platform errors to the caller.
