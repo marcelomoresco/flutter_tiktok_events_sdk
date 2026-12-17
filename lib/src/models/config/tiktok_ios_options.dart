@@ -55,26 +55,21 @@ class TikTokIosOptions {
   /// If `true`, the SDK will not use SKAdNetwork for attribution tracking.
   final bool disableSKAdNetworkSupport;
 
-  /// Whether to disable the automatic display of the ATT prompt
+  /// Whether the SDK shows the ATT prompt right after init.
   ///
-  /// If `true`, the SDK will display the ATT prompt on the app start
+  /// Set `false` when the app shows the ATT prompt itself.
   final bool displayAtt;
 
   /// Timestamp when external ATT consent was obtained from the user.
   ///
-  /// **Required when `displayAtt: false`** - Used for compliance audit trails.
-  /// This should be an ISO 8601 timestamp (e.g., "2024-01-15T10:30:00Z").
-  /// The SDK will reject initialization without this when suppressing ATT.
-  ///
-  /// Used to prove that consent was obtained through alternative means before
-  /// suppressing the SDK's native ATT dialog.
+  /// Optional. ISO 8601 time of the ATT answer, e.g. "2024-01-15T10:30:00Z".
+  /// When this or [externalConsentStatus] is set, both must be valid.
   final String? externalConsentTimestamp;
 
   /// Status of the external ATT consent.
   ///
-  /// **Required when `displayAtt: false`** - Must be "granted" or "denied".
-  /// Used to prove that consent was obtained through alternative means.
-  /// This creates an audit trail for compliance verification.
+  /// Optional. "granted" or "denied".
+  /// When this or [externalConsentTimestamp] is set, both must be valid.
   final String? externalConsentStatus;
 
   /// Optional audit trail identifier for external ATT consent.
@@ -131,11 +126,8 @@ class TikTokIosOptions {
   ///
   /// All options are optional and default to `false`, meaning the corresponding features are enabled.
   ///
-  /// **Security Notice**: When setting `displayAtt: false`, you MUST provide:
-  /// - `externalConsentTimestamp`: Timestamp when consent was obtained (ISO 8601 format)
-  /// - `externalConsentStatus`: Either "granted" or "denied"
-  ///
-  /// These are required for compliance verification and audit trails.
+  /// **Security Notice**: Set `displayAtt: false` only when the app shows the
+  /// ATT prompt itself. The consent fields are optional audit details.
   const TikTokIosOptions({
     this.disableTracking = false,
     this.disableAutomaticTracking = false,

@@ -158,17 +158,23 @@ struct InitializeHandler {
     }
 
     /// Validation result structure for ATT suppression
-    private struct ATTValidationError {
+    struct ATTValidationError {
         let message: String
         let errors: [String]
     }
 
-    /// Validates ATT suppression consent before initialization
-    private static func validateATTSuppressionConsent(options: [String: Any], isDebugMode: Bool, logLevel: TikTokLogLevel) -> ATTValidationError? {
+    /// Validates ATT suppression consent before initialization.
+    /// Consent details are optional: with ATT requested after init, the status at init is `notDetermined`.
+    /// When one is given, both must be valid.
+    static func validateATTSuppressionConsent(options: [String: Any], isDebugMode: Bool, logLevel: TikTokLogLevel) -> ATTValidationError? {
         // Extract consent verification parameters
         let consentTimestamp = options["externalConsentTimestamp"] as? String
         let consentStatus = options["externalConsentStatus"] as? String
         let auditId = options["attAuditId"] as? String
+
+        if (consentTimestamp ?? "").isEmpty && (consentStatus ?? "").isEmpty {
+            return nil
+        }
 
         // Validate that required fields are provided
         var validationErrors: [String] = []
@@ -243,8 +249,8 @@ struct InitializeHandler {
         let warningMessage = """
         ⚠️ SECURITY WARNING: ATT Suppression Enabled
         App is suppressing the App Tracking Transparency dialog.
-        LEGAL REQUIREMENT: Ensure your app has obtained proper ATT consent through alternative means.
-        COMPLIANCE: Only use this flag if you've already presented the ATT dialog in your app.
+        LEGAL REQUIREMENT: The app must show the ATT dialog itself before it tracks the user.
+        COMPLIANCE: Use this flag only when the app shows the ATT dialog itself.
         RISK: Improper use may violate App Store guidelines and user privacy regulations.
 
         📋 AUDIT TRAIL:
